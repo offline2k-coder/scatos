@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1310">
+<title>Spuren — Feldschlüssel</title>
+<style>
+  :root{
+    --bg:#000000; --card:#000000; --card2:#000000; --line:#25402d;
+    --txt:#cdf5d6; --dim:#7a9a82; --accent:#2bff88; --warn:#ff4d5e; --chip:#0d0d0d; --chipOn:#15532f; --sel:#000000; --seltxt:#2bff88;
+  }
+  [data-theme="light"]{
+    --bg:#ffffff; --card:#ffffff; --card2:#f2f7f3; --line:#cadfce;
+    --txt:#0a1a10; --dim:#4a684f; --accent:#0a7e37; --warn:#c0261a; --chip:#eef4ef; --chipOn:#0a7e37; --sel:#0a7e37; --seltxt:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:"Roboto Mono",ui-monospace,"DejaVu Sans Mono",monospace;font-size:15px;line-height:1.4;}
+  .wrap{max-width:680px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom));}
+  header{position:sticky;top:0;z-index:20;background:var(--bg);
+    padding:calc(8px + env(safe-area-inset-top)) 0 6px;border-bottom:1px solid var(--line);}
+  .titlerow{display:flex;align-items:center;gap:8px;}
+  h1{font-size:17px;margin:0;font-weight:700;flex:1;text-transform:uppercase;letter-spacing:.09em;}
+  .logo{width:1.3em;height:1.3em;vertical-align:-0.24em;margin-right:6px;fill:none;stroke:var(--accent);stroke-width:8;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--accent));}
+  .icon{background:var(--chip);border:1px solid var(--line);color:var(--txt);
+    width:40px;height:40px;border-radius:11px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .seg{display:flex;gap:6px;margin-top:6px;}
+  .seg button{flex:1;min-width:0;padding:8px 2px;border-radius:9px;border:1px solid var(--line);
+    background:var(--chip);color:var(--dim);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;text-transform:uppercase;}
+  .seg button.on{background:var(--sel);color:var(--seltxt);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
+  .rsel{width:100%;margin-top:8px;padding:9px 12px;border-radius:10px;border:1px solid var(--accent);
+    background:var(--sel);color:var(--seltxt);font-size:14.5px;font-weight:700;cursor:pointer;}
+  .rrow{display:flex;gap:6px;margin-top:6px;}
+  .rrow .rsel{flex:1;margin-top:0;}
+  .rgeo{flex:none;width:54px;margin-top:0;padding:0;border-radius:10px;border:1px solid var(--line);
+    background:var(--chip);color:var(--txt);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .rgeo:active{background:var(--chipOn);}
+  .gstat{font-size:11.5px;color:var(--dim);margin-top:5px;}
+  .gstat:empty{display:none;}
+  .search{width:100%;margin-top:6px;padding:9px 13px;border-radius:11px;border:1px solid var(--line);
+    background:var(--card2);color:var(--txt);font-size:16px;}
+  .search::placeholder{color:var(--dim);}
+  .sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .schip{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--chip);
+    color:var(--dim);font-size:12px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;}
+  .schip.on{background:var(--sel);color:var(--seltxt);border-color:var(--accent);}
+  .scale{font-size:11.5px;color:var(--dim);margin-top:8px;padding:8px 11px;
+    background:var(--card2);border:1px solid var(--line);border-radius:10px;line-height:1.4;}
+  .scale b{color:var(--accent);}
+  .banner{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 12px;
+    font-size:13px;color:var(--dim);margin:12px 0 4px;}
+  .banner b{color:var(--warn);text-transform:uppercase;letter-spacing:.05em;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;}
+  .schbox{background:var(--card2);border-radius:10px;padding:6px;margin-bottom:8px;}
+  .sch{display:block;width:100%;height:auto;color:var(--accent);}
+  .t{font-size:14.5px;font-weight:700;line-height:1.2;margin:0 0 2px;}
+  .k{font-size:11px;color:var(--accent);margin:0 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+  .size{display:inline-block;font-size:11.5px;color:var(--accent);font-weight:700;margin:0 0 6px;
+    background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;}
+  .sp{font-size:12.5px;color:var(--txt);margin:0;padding:0;list-style:none;}
+  .sp li{margin:0 0 3px;padding-left:10px;position:relative;color:var(--dim);}
+  .sp li::before{content:"·";position:absolute;left:2px;color:var(--accent);}
+  .sp b{color:var(--txt);font-weight:600;}
+  .meta{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.3;}
+  .meta b{color:var(--txt);}
+  .cav{margin-top:7px;font-size:11.5px;color:var(--warn);border-top:1px dashed var(--line);padding-top:6px;}
+  .empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:26px 10px;}
+  footer{color:var(--dim);font-size:11.5px;text-align:center;padding:18px 6px 6px;border-top:1px solid var(--line);margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="titlerow">
+      <h1><svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><ellipse cx="54" cy="76" rx="24" ry="11"/><ellipse cx="54" cy="60" rx="18" ry="10"/><ellipse cx="52" cy="47" rx="12" ry="8"/><ellipse cx="56" cy="38" rx="6" ry="5"/></svg> Spuren</h1>
+      <button class="icon" id="theme" title="Hell/Dunkel">🌙</button>
+    </div>
+    <div class="rrow">
+      <select class="rsel" id="region">
+        <option value="eu">🦊 Europa</option>
+        <option value="al">🐐 Alpen</option>
+        <option value="sk">🦌 Skandinavien</option>
+        <option value="na">🐻 Nordamerika</option>
+      </select>
+      <button class="rgeo" id="geo" title="Region per GPS bestimmen">📍</button>
+    </div>
+    <div class="gstat" id="gstat"></div>
+    <div class="seg" id="mode">
+      <button data-m="kot" class="on">Losung</button>
+      <button data-m="zeichen">Zeichen</button>
+      <button data-m="flug">Flugbild</button>
+      <button data-m="spur">Trittsiegel</button>
+    </div>
+    <input class="search" id="search" placeholder="Suche DE/EN: Fuchs, fox, Bär, bear, gams …" autocomplete="off">
+  </header>
+
+  <div class="sizes" id="sizes"></div>
+  <div class="scale" id="scale">📏 Maßstab = dein Pixel 10 Pro: <b>15,3 cm</b> lang · <b>7,2 cm</b> breit. Faustregel: Handybreite ≈ 7 cm, halbe Breite ≈ 3,5 cm, Länge ≈ 15 cm.</div>
+  <div class="banner" id="banner"></div>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <b>Stand: 07.07.2026, 08:45 Uhr</b> · Privater Offline-Feldschlüssel — schematische Zeichnungen, keine sichere Artbestimmung.<br>
+    ⚠︎ Kot nie mit bloßen Händen anfassen — Fuchsbandwurm.
+  </footer>
+</div>
+
+<script>
+const A='fill="currentColor" fill-opacity=".14"', D='fill="currentColor"';
+const SVGS = {
+  canid:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 18 L52 29"/><path d="M70 18 L68 29"/><path d="M28 40 L34 49"/><path d="M92 40 L86 49"/>
+    <ellipse cx="52" cy="39" rx="8" ry="12" ${A}/><ellipse cx="70" cy="39" rx="8" ry="12" ${A}/>
+    <ellipse cx="35" cy="58" rx="8" ry="12" ${A}/><ellipse cx="87" cy="58" rx="8" ry="12" ${A}/>
+    <path d="M42 80 Q61 68 80 80 Q85 95 61 100 Q37 95 42 80 Z" ${A}/></svg>`,
+  felid:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="49" cy="34" rx="8" ry="11" ${A}/><ellipse cx="71" cy="32" rx="8" ry="11" ${A}/>
+    <ellipse cx="31" cy="53" rx="8" ry="11" ${A}/><ellipse cx="88" cy="51" rx="8" ry="11" ${A}/>
+    <path d="M32 74 Q40 65 48 72 Q54 63 60 71 Q66 63 72 72 Q80 65 88 74 Q94 94 60 102 Q26 94 32 74 Z" ${A}/></svg>`,
+  schale:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 20 Q42 42 41 82 Q41 100 58 98 Q60 66 60 20 Z" ${A}/>
+    <path d="M62 20 Q78 42 79 82 Q79 100 62 98 Q60 66 60 20 Z" ${A}/></svg>`,
+  must:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 18 L60 26"/><path d="M43 22 L46 30"/><path d="M77 22 L74 30"/><path d="M30 36 L36 43"/><path d="M90 36 L84 43"/>
+    <ellipse cx="60" cy="33" rx="6" ry="9" ${A}/><ellipse cx="44" cy="37" rx="6" ry="9" ${A}/><ellipse cx="76" cy="37" rx="6" ry="9" ${A}/>
+    <ellipse cx="33" cy="50" rx="6" ry="9" ${A}/><ellipse cx="87" cy="50" rx="6" ry="9" ${A}/>
+    <path d="M40 70 Q60 60 80 70 Q86 90 60 97 Q34 90 40 70 Z" ${A}/></svg>`,
+  bear:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 30 L35 42"/><path d="M47 24 L49 36"/><path d="M61 22 L61 34"/><path d="M75 24 L73 36"/><path d="M90 30 L86 42"/>
+    <ellipse cx="35" cy="47" rx="6.5" ry="8" ${A}/><ellipse cx="48" cy="42" rx="6.5" ry="8" ${A}/><ellipse cx="61" cy="40" rx="6.5" ry="8" ${A}/>
+    <ellipse cx="74" cy="42" rx="6.5" ry="8" ${A}/><ellipse cx="87" cy="47" rx="6.5" ry="8" ${A}/>
+    <path d="M28 60 Q60 53 92 60 L89 86 Q60 96 31 86 Z" ${A}/></svg>`,
+  hand:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="7"><path d="M60 78 L60 24"/><path d="M50 80 L38 32"/><path d="M70 80 L82 32"/><path d="M44 84 L24 54"/><path d="M76 84 L96 54"/></g>
+    <ellipse cx="60" cy="90" rx="14" ry="10" stroke-width="2.6" ${A}/></svg>`,
+  hase:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="44" cy="42" rx="7" ry="21" ${A}/><ellipse cx="71" cy="36" rx="7" ry="21" ${A}/>
+    <circle cx="52" cy="82" r="6" ${A}/><circle cx="66" cy="95" r="6" ${A}/></svg>`,
+  pellet:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="44" cy="46" rx="8" ry="10" ${A}/><ellipse cx="66" cy="41" rx="8" ry="10" ${A}/><ellipse cx="55" cy="62" rx="8" ry="10" ${A}/>
+    <ellipse cx="77" cy="61" rx="8" ry="10" ${A}/><ellipse cx="40" cy="72" rx="8" ry="10" ${A}/><ellipse cx="64" cy="82" rx="8" ry="10" ${A}/></svg>`,
+  rope:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 62 Q34 44 54 52 Q72 59 84 50 Q98 44 100 54 Q100 62 86 64 Q70 70 54 66 Q36 74 30 72 Q22 70 22 62 Z" ${A}/>
+    <path d="M46 56 Q50 62 54 55"/><path d="M64 56 Q68 63 72 54"/>
+    <path d="M96 50 L106 45"/><path d="M52 66 L49 76"/></svg>`,
+  seg:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="28" y="48" width="64" height="24" rx="12" ${A}/><path d="M50 48 L50 72"/><path d="M70 48 L70 72"/></svg>`,
+  mass:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 62 Q28 44 46 44 Q52 32 68 42 Q86 38 84 58 Q98 62 86 76 Q70 88 50 80 Q32 82 32 62 Z" ${A}/></svg>`,
+  latrine:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 60 Q60 98 100 60"/>
+    <ellipse cx="49" cy="56" rx="13" ry="8" ${A}/><ellipse cx="71" cy="59" rx="10" ry="6" ${A}/>
+    <circle cx="45" cy="55" r="1.6" ${D}/><circle cx="53" cy="58" r="1.6" ${D}/><circle cx="69" cy="59" r="1.6" ${D}/></svg>`,
+  cyl:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 64 Q50 52 76 56 Q90 58 94 51 Q97 62 80 67 Q54 73 34 70 Q26 68 28 64 Z" ${A}/>
+    <circle cx="46" cy="63" r="1.7" ${D}/><circle cx="58" cy="61" r="1.7" ${D}/><circle cx="70" cy="61" r="1.7" ${D}/></svg>`,
+  big:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="24" y="40" width="72" height="38" rx="19" ${A}/><path d="M48 40 L48 78"/><path d="M72 40 L72 78"/></svg>`,
+  comma:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 36 Q56 38 53 58 Q50 72 39 69 Q31 52 40 36 Z" ${A}/>
+    <path d="M66 52 Q82 54 79 74 Q76 88 65 85 Q57 68 66 52 Z" ${A}/>
+    <path d="M52 60 Q59 57 66 58"/></svg>`,
+  // ---- FLUGBILDER (Silhouette von oben, Kopf oben) ----
+  owl:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="33" rx="13" ry="11"/>
+    <path d="M60 42 C42 42 30 48 14 46 C4 52 8 62 24 60 C40 60 52 55 60 55 C68 55 80 60 96 60 C112 62 116 52 106 46 C90 48 78 42 60 42 Z"/>
+    <ellipse cx="60" cy="66" rx="9" ry="19"/>
+    <path d="M53 82 L60 96 L67 82 Z"/></g></svg>`,
+  buzzard:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="30" rx="5" ry="8"/><ellipse cx="60" cy="58" rx="7" ry="24"/>
+    <path d="M54 44 C40 42 26 44 10 40 C6 46 12 50 18 50 C10 52 14 56 20 55 C12 58 16 62 22 60 C36 62 48 58 54 54 Z"/>
+    <path d="M66 44 C80 42 94 44 110 40 C114 46 108 50 102 50 C110 52 106 56 100 55 C108 58 104 62 98 60 C84 62 72 58 66 54 Z"/>
+    <path d="M50 78 Q60 100 70 78 Q60 84 50 78 Z"/></g></svg>`,
+  falcon:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="30" rx="5" ry="8"/><ellipse cx="60" cy="56" rx="6" ry="22"/>
+    <path d="M56 42 C40 34 24 22 12 20 C20 40 40 50 56 52 Z"/>
+    <path d="M64 42 C80 34 96 22 108 20 C100 40 80 50 64 52 Z"/>
+    <path d="M55 74 L60 92 L65 74 Z"/></g></svg>`,
+  accipiter:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="30" rx="5" ry="8"/><ellipse cx="60" cy="52" rx="6" ry="15"/>
+    <path d="M55 42 C40 40 28 44 18 40 C22 52 40 56 55 54 Z"/>
+    <path d="M65 42 C80 40 92 44 102 40 C98 52 80 56 65 54 Z"/>
+    <rect x="55" y="63" width="10" height="35" rx="4"/></g></svg>`,
+  kite:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="30" rx="5" ry="8"/><ellipse cx="60" cy="56" rx="6" ry="19"/>
+    <path d="M55 44 C36 42 18 48 6 44 C12 54 38 56 55 54 Z"/>
+    <path d="M65 44 C84 42 102 48 114 44 C108 54 82 56 65 54 Z"/>
+    <path d="M51 76 L58 94 L60 84 L62 94 L69 76 Q60 80 51 76 Z"/></g></svg>`,
+  heron:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="34" rx="6" ry="9"/><ellipse cx="60" cy="60" rx="7" ry="19"/>
+    <path d="M54 46 C38 40 22 44 10 52 C24 56 44 56 54 54 Z"/>
+    <path d="M66 46 C82 40 98 44 110 52 C96 56 76 56 66 54 Z"/></g>
+    <g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M57 79 L55 106"/><path d="M63 79 L65 106"/></g></svg>`,
+  corvid:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="32" rx="5" ry="8"/><ellipse cx="60" cy="56" rx="6" ry="19"/>
+    <path d="M55 44 C40 42 26 46 14 42 C16 50 20 54 24 54 C18 57 22 61 28 59 C40 58 50 54 55 52 Z"/>
+    <path d="M65 44 C80 42 94 46 106 42 C104 50 100 54 96 54 C102 57 98 61 92 59 C80 58 70 54 65 52 Z"/>
+    <path d="M54 76 L60 94 L66 76 Z"/></g></svg>`,
+  gull:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="34" rx="4.5" ry="7"/><ellipse cx="60" cy="56" rx="5" ry="16"/>
+    <path d="M56 46 C42 40 22 40 6 48 C22 51 42 52 56 52 Z"/>
+    <path d="M64 46 C78 40 98 40 114 48 C98 51 78 52 64 52 Z"/>
+    <path d="M56 70 L60 84 L64 70 Z"/></g></svg>`,
+  swallow:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="36" rx="4" ry="7"/><ellipse cx="60" cy="54" rx="4.5" ry="13"/>
+    <path d="M57 44 C42 40 26 30 16 34 C28 46 46 50 57 50 Z"/>
+    <path d="M63 44 C78 40 94 30 104 34 C92 46 74 50 63 50 Z"/>
+    <path d="M55 66 L60 90 L60 74 L60 90 L65 66 Q60 70 55 66 Z"/></g></svg>`,
+  waterfowl:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="20" rx="4.5" ry="6"/><rect x="57.5" y="22" width="5" height="16" rx="2.5"/>
+    <ellipse cx="60" cy="60" rx="7" ry="19"/>
+    <path d="M55 46 C40 42 24 34 12 36 C24 50 44 54 55 54 Z"/>
+    <path d="M65 46 C80 42 96 34 108 36 C96 50 76 54 65 54 Z"/>
+    <path d="M56 78 L60 90 L64 78 Z"/></g></svg>`,
+  vulture:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="32" rx="4.5" ry="7"/><ellipse cx="60" cy="58" rx="7" ry="19"/>
+    <path d="M54 44 C38 42 22 46 6 42 C2 48 10 51 16 51 C8 54 14 58 20 57 C10 60 16 64 22 63 C34 61 48 58 54 54 Z"/>
+    <path d="M66 44 C82 42 98 46 114 42 C118 48 110 51 104 51 C112 54 106 58 100 57 C110 60 104 64 98 63 C86 61 72 58 66 54 Z"/>
+    <path d="M51 76 Q60 90 69 76 Q60 80 51 76 Z"/></g></svg>`,
+  crane:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="15" rx="3.5" ry="5"/><rect x="57.5" y="17" width="5" height="22" rx="2.5"/>
+    <ellipse cx="60" cy="60" rx="6" ry="17"/>
+    <path d="M55 48 C40 44 24 46 12 52 C26 56 44 56 55 54 Z"/>
+    <path d="M65 48 C80 44 96 46 108 52 C94 56 76 56 65 54 Z"/></g>
+    <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M57 76 L55 106"/><path d="M63 76 L65 106"/></g></svg>`,
+  grouse:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="33" rx="6" ry="7"/><ellipse cx="60" cy="60" rx="14" ry="20"/>
+    <path d="M50 52 C36 50 28 56 22 52 C26 62 40 64 50 60 Z"/>
+    <path d="M70 52 C84 50 92 56 98 52 C94 62 80 64 70 60 Z"/>
+    <path d="M52 78 Q60 90 68 78 Q60 82 52 78 Z"/></g></svg>`,
+  gewoelle:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="60" cy="60" rx="27" ry="18" fill="currentColor" fill-opacity=".14"/>
+    <path d="M46 54 L58 58"/><path d="M64 52 L75 56"/><path d="M49 67 L60 64"/><path d="M66 66 L74 63"/>
+    <circle cx="54" cy="61" r="1.6" fill="currentColor"/><circle cx="69" cy="60" r="1.6" fill="currentColor"/></svg>`,
+  gnawtree:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 10 L42 110"/><path d="M76 10 L78 110"/>
+    <rect x="46" y="44" width="28" height="36" rx="2" fill="currentColor" fill-opacity=".12"/>
+    <path d="M48 51 L72 51"/><path d="M48 59 L72 59"/><path d="M48 67 L72 67"/><path d="M48 75 L72 75"/></svg>`,
+  cone:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="60" cy="60" rx="15" ry="26" fill="currentColor" fill-opacity=".1"/>
+    <path d="M60 36 L60 86"/>
+    <path d="M50 46 L60 50"/><path d="M70 46 L60 50"/><path d="M50 58 L60 62"/><path d="M70 58 L60 62"/><path d="M50 70 L60 74"/><path d="M70 70 L60 74"/>
+    <path d="M45 40 L38 34"/><path d="M45 52 L37 50"/></svg>`,
+  rub:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 10 L60 110"/>
+    <path d="M54 40 Q49 62 54 84" fill="currentColor" fill-opacity=".1"/>
+    <path d="M66 40 Q71 62 66 84"/>
+    <path d="M54 84 L48 94"/><path d="M60 86 L60 96"/><path d="M66 84 L72 94"/></svg>`,
+  feather:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 12 C60 12 47 40 47 70 C47 88 55 98 60 104 C65 98 73 88 73 70 C73 40 60 12 60 12 Z" fill="currentColor" fill-opacity=".12"/>
+    <path d="M60 18 L60 100"/>
+    <path d="M60 38 L50 44"/><path d="M60 38 L70 44"/><path d="M60 54 L49 60"/><path d="M60 54 L71 60"/><path d="M60 70 L50 76"/><path d="M60 70 L70 76"/></svg>`,
+  den:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 82 Q60 58 108 82"/>
+    <path d="M44 82 Q45 58 60 58 Q75 58 76 82 Z" fill="currentColor" fill-opacity=".25"/>
+    <ellipse cx="60" cy="88" rx="34" ry="9" fill="currentColor" fill-opacity=".1"/></svg>`,
+  wallow:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="60" cy="64" rx="34" ry="20" fill="currentColor" fill-opacity=".14"/>
+    <path d="M38 60 Q47 55 54 62"/><path d="M60 56 Q69 63 78 57"/><path d="M46 72 Q55 67 64 73"/><path d="M66 70 Q73 66 80 71"/></svg>`,
+  birdtrack:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 64 L42 38"/><path d="M60 64 L60 32"/><path d="M60 64 L78 38"/><path d="M60 64 L60 88"/>
+    <path d="M42 38 L46 41"/><path d="M78 38 L74 41"/><path d="M60 32 L58 36"/></svg>`,
+  bed:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="60" cy="66" rx="30" ry="18" fill="currentColor" fill-opacity=".14"/>
+    <path d="M34 54 L30 44"/><path d="M46 48 L44 38"/><path d="M60 46 L60 36"/><path d="M74 48 L76 38"/><path d="M86 54 L90 44"/></svg>`,
+  smallbird:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="34" rx="4.5" ry="6"/><ellipse cx="60" cy="56" rx="5.5" ry="15"/>
+    <path d="M56 46 C44 42 34 46 28 52 C38 54 50 53 56 51 Z"/>
+    <path d="M64 46 C76 42 86 46 92 52 C82 54 70 53 64 51 Z"/>
+    <path d="M56 68 L60 80 L64 68 Z"/></g></svg>`,
+  webbed:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 74 Q60 66 76 74 Q80 86 60 90 Q40 86 44 74 Z" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="38" cy="52" rx="5" ry="8" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="50" cy="44" rx="5" ry="8" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="62" cy="42" rx="5" ry="8" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="74" cy="46" rx="5" ry="8" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="84" cy="56" rx="5" ry="8" fill="currentColor" fill-opacity=".14"/>
+    <path d="M40 60 Q44 66 50 62"/><path d="M52 58 Q56 64 62 60"/><path d="M64 58 Q68 64 74 60"/><path d="M76 62 Q80 66 84 64"/></svg>`,
+  molehill:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 82 Q60 40 98 82 Z" fill="currentColor" fill-opacity=".14"/>
+    <path d="M48 66 L44 60"/><path d="M60 56 L60 50"/><path d="M72 64 L76 58"/>
+    <path d="M14 82 L106 82"/></svg>`,
+  stork:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="16" rx="4" ry="5.5"/><rect x="57.5" y="18" width="5" height="18" rx="2.5"/>
+    <ellipse cx="60" cy="58" rx="6" ry="16"/>
+    <path d="M54 46 C40 44 26 46 10 42 C6 48 12 51 18 51 C10 54 14 58 20 57 C12 60 16 64 22 62 C34 60 48 54 54 52 Z"/>
+    <path d="M66 46 C80 44 94 46 110 42 C114 48 108 51 102 51 C110 54 106 58 100 57 C108 60 104 64 98 62 C86 60 72 54 66 52 Z"/></g>
+    <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M57 74 L55 104"/><path d="M63 74 L65 104"/></g></svg>`,
+  squirrel:`<svg viewBox="0 0 120 120" class="sch" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="44" cy="42" rx="6" ry="15" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="72" cy="42" rx="6" ry="15" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="53" cy="76" rx="4.5" ry="7" fill="currentColor" fill-opacity=".14"/>
+    <ellipse cx="63" cy="76" rx="4.5" ry="7" fill="currentColor" fill-opacity=".14"/></svg>`,
+  bat:`<svg viewBox="0 0 120 120" class="sch"><g fill="currentColor" fill-opacity=".85">
+    <ellipse cx="60" cy="54" rx="6" ry="13"/>
+    <path d="M55 41 L53 31 L59 39 Z"/><path d="M65 41 L67 31 L61 39 Z"/>
+    <path d="M56 46 C44 42 30 42 14 50 C22 52 22 58 14 62 C26 60 30 64 24 70 C34 66 40 68 44 64 C48 62 54 58 56 54 Z"/>
+    <path d="M64 46 C76 42 90 42 106 50 C98 52 98 58 106 62 C94 60 90 64 96 70 C86 66 80 68 76 64 C72 62 66 58 64 54 Z"/></g></svg>`,
+  guano:`<svg viewBox="0 0 120 120" class="sch" fill="currentColor" fill-opacity=".55" stroke="currentColor" stroke-width="1.4">
+    <ellipse cx="50" cy="54" rx="3" ry="4.5"/><ellipse cx="62" cy="49" rx="3" ry="4.5"/><ellipse cx="71" cy="59" rx="3" ry="4.5"/>
+    <ellipse cx="55" cy="65" rx="3" ry="4.5"/><ellipse cx="45" cy="67" rx="3" ry="4.5"/><ellipse cx="66" cy="71" rx="3" ry="4.5"/>
+    <ellipse cx="57" cy="78" rx="3" ry="4.5"/></svg>`,
+};
+
+const DATA = [
+  // ===== EUROPA · TRITTSIEGEL =====
+  {r:'eu',m:'spur',s:'schale',t:'Zwei Schalen',k:'Schalenwild',smin:4,smax:9,g:'Schalen spreizen bei schnellem Lauf / weichem Boden',sp:['<b>Reh</b> — ~4,5 cm','<b>Rothirsch</b> — ~8 cm','<b>Wildschwein</b> — + Geäfter-Punkte hinten'],x:'reh rothirsch hirsch wildschwein sau schalenwild roe deer red deer stag wild boar pig cloven hoof track'},
+  {r:'eu',m:'spur',s:'canid',t:'4 Zehen + Krallen',k:'Hundeartige',smin:4,smax:11,g:'Fuchs schnürt (Abdrücke in einer Linie)',v:'Fuchs ↔ Hund: Fuchs schmal & schnürt, Hund rundlich & unregelmäßig',sp:['<b>Fuchs</b> — schmal, ~4–5 cm','<b>Wolf</b> — ~9–11 cm','<b>Marderhund</b> — klein, hundeartig (invasiv)','<b>Hund</b>'],x:'fuchs wolf hund marderhund raccoon dog hundeartige fox dog canid claws krallen invasiv neozoon'},
+  {r:'eu',m:'spur',s:'felid',t:'4 Zehen, rund, keine Krallen',k:'Katzenartige',smin:5,smax:8,g:'schnürt; Krallen eingezogen',v:'Hund: rund, symmetrisch, keine Krallen',sp:['<b>Luchs</b> — ~6–8 cm','<b>Wildkatze</b> — klein'],x:'luchs wildkatze katze katzenartige lynx wildcat cat'},
+  {r:'eu',m:'spur',s:'must',t:'5 Zehen + Krallen',k:'Marderartige',smin:3,smax:6,g:'Marder: 2×2-Sprungbild; Dachs breit watschelnd',sp:['<b>Dachs</b> — ~4–6 cm, lange Krallen','<b>Marder</b> — klein, 5 Zehen','<b>Hermelin/Mauswiesel</b> — winzig','<b>Iltis</b>'],x:'dachs marder marderartige badger marten mustelid hermelin mauswiesel wiesel iltis stoat weasel polecat'},
+  {r:'eu',m:'spur',s:'hase',t:'Sprungbild',k:'Hasen',smin:6,smax:15,g:'Sprunggruppe: große Hinterpfoten VOR den kleinen Vorderpfoten',sp:['<b>Feldhase</b> — lange Hinterläufe, versetzt'],x:'feldhase hase kaninchen hare rabbit lagomorph jump'},
+  // ===== ALPEN · TRITTSIEGEL =====
+  {r:'al',m:'spur',s:'schale',t:'Zwei Schalen (Bergwild)',k:'Gams & Steinwild',smin:4,smax:8,g:'am Steilhang Schalen gespreizt (Halt); Gämse sehr trittsicher',v:'Gämse ↔ Steinbock: Gämse schmaler & spitzer, Steinbock breiter & kräftiger',sp:['<b>Gämse</b> — ~5–6 cm, schmal/spitz','<b>Steinbock</b> — ~7–8 cm, breit','<b>Rothirsch</b> — ~8 cm','<b>Reh</b> — ~4,5 cm'],x:'gaemse gams steinbock steinwild rothirsch reh chamois ibex red deer roe deer hoof schalenwild alpen'},
+  {r:'al',m:'spur',s:'canid',t:'4 Zehen + Krallen',k:'Hundeartige',smin:4,smax:11,g:'Fuchs schnürt; Wolf in Alpen zurückkehrend',v:'Fuchs ↔ Hund',sp:['<b>Fuchs</b> — ~4–5 cm','<b>Wolf</b> — ~9–11 cm'],x:'fuchs wolf fox wolf dog canid alpen'},
+  {r:'al',m:'spur',s:'felid',t:'4 Zehen, rund, keine Krallen',k:'Katzenartige',smin:5,smax:8,g:'schnürt; Krallen eingezogen',sp:['<b>Luchs</b> — ~6–8 cm'],x:'luchs lynx cat katze alpen'},
+  {r:'al',m:'spur',s:'must',t:'5 Zehen + Krallen',k:'Marder & Nager',smin:3,smax:6,g:'Murmeltier: Krallenspuren an Bau-Eingängen',v:'Murmeltier (Nager) ist kein Marder — Fundort am Bau entscheidet',sp:['<b>Murmeltier</b> — Krallen, nahe Bau','<b>Steinmarder</b> — klein','<b>Dachs</b> — bis Waldgrenze'],x:'murmeltier steinmarder marder dachs marmot marten badger nager rodent alpen'},
+  {r:'al',m:'spur',s:'hase',t:'Sprungbild',k:'Hasen',smin:6,smax:16,g:'Sprunggruppe; im Winter stark behaarte, breite Pfoten (Schneeschuh-Effekt)',v:'Schneehase ↔ Feldhase: Schneehase breitere, behaartere Pfote',sp:['<b>Schneehase</b> — große, behaarte Pfoten'],x:'schneehase mountain hare hase alpine alpen'},
+  // ===== NORDAMERIKA · TRITTSIEGEL =====
+  {r:'na',m:'spur',s:'schale',t:'Two slots (heart)',k:'Deer family',smin:5,smax:15,g:'Moose sehr groß; Elk zwischen Deer und Moose',sp:['<b>Deer</b> — ~5–8 cm','<b>Elk</b> — ~10 cm','<b>Moose</b> — ~14 cm','<b>Pronghorn</b>','<b>Bighorn / Mountain Goat</b>'],x:'deer elk moose pronghorn bighorn mountain goat sheep reh hirsch elch wapiti hoof cloven schalenwild'},
+  {r:'na',m:'spur',s:'canid',t:'4 toes + claws',k:'Canids',smin:6,smax:13,g:'Wolf/Coyote registrieren direkt (Linie); Hund unregelmäßig',v:'dog: Wildhund schnürt, Haushund läuft breit',sp:['<b>Coyote</b> — ~6 cm','<b>Wolf</b> — ~10–13 cm'],x:'coyote wolf kojote fuchs fox dog canid claws krallen'},
+  {r:'na',m:'spur',s:'felid',t:'4 toes, round, no claws',k:'Cats',smin:4,smax:10,g:'schnürt; Krallen eingezogen',v:'dog: rund, keine Krallen',sp:['<b>Bobcat</b> — ~4–5 cm','<b>Canada Lynx</b> — große Pranken','<b>Cougar</b> — ~7–10 cm'],x:'bobcat canada lynx luchs cougar mountain lion puma rotluchs cat katze lynx'},
+  {r:'na',m:'spur',s:'bear',t:'5 toes, long claws, wide',k:'Bear',smin:9,smax:20,g:'Sohlengänger; Hinterpfote länglich (fast menschenfußartig)',v:'Black Bear ↔ Grizzly: Grizzly längere, gerade Krallen (5–10 cm) & Zehen in fast gerader Linie; Black Bear kürzere, gebogene Krallen & stärker gewölbter Zehenbogen',sp:['<b>Black Bear</b> — Vorderpfote ~10 cm','<b>Grizzly</b> — Vorderpfote ~14–17 cm, sehr lange Krallen'],x:'bear black bear grizzly grizzlybaer brown bear baer schwarzbaer ursid claws'},
+  {r:'na',m:'spur',s:'hand',t:'5 lange „Finger"',k:'Raccoon',smin:5,smax:9,g:'handartig; Vorder- & Hinterpfote oft nebeneinander',sp:['<b>Raccoon</b> — handförmig','<b>Opossum</b> — Hinterfuß mit „Daumen"'],x:'raccoon opossum possum waschbaer hand finger thumb'},
+  {r:'na',m:'spur',s:'hase',t:'Jump pattern',k:'Lagomorph',smin:4,smax:15,g:'Sprunggruppe: Hinterpfoten vor den Vorderpfoten',sp:['<b>Rabbit/Hare</b> — versetztes Sprungbild'],x:'rabbit hare hase kaninchen lagomorph jump sprung'},
+
+  {r:'eu',m:'spur',s:'birdtrack',t:'Vogelspur',k:'Vögel',smin:1,smax:12,g:'3 Zehen nach vorn + 1 nach hinten; Schwimmvögel mit Schwimmhäuten',v:'Singvogel klein & zierlich · Rabenvogel groß · Ente/Gans mit Schwimmhäuten',sp:['<b>Amsel/Drossel</b> — klein, ~4 cm','<b>Rabenkrähe</b> — groß','<b>Stockente</b> — Schwimmhäute'],x:'vogelspur vogel bird track amsel drossel kraehe rabe ente gans schwimmhaut singvogel zehen'},
+  {r:'al',m:'spur',s:'birdtrack',t:'Vogelspur',k:'Vögel',smin:1,smax:10,g:'3 Zehen vorn + 1 hinten',v:'klein (Singvogel) vs. groß (Rabenvogel)',sp:['<b>Alpendohle</b>','<b>Steinhuhn</b>','<b>Kolkrabe</b> — groß'],x:'vogelspur vogel bird track alpendohle steinhuhn kolkrabe zehen alpen'},
+  {r:'sk',m:'spur',s:'birdtrack',t:'Vogelspur',k:'Vögel',smin:1,smax:14,g:'3 Zehen vorn + 1 hinten; Schwimmvögel mit Häuten',v:'Auerhuhn groß · Ente/Möwe mit Schwimmhäuten',sp:['<b>Auerhuhn</b> — groß','<b>Möwe</b> — Schwimmhäute','<b>Ente</b>'],x:'vogelspur vogel bird track auerhuhn moewe ente schwimmhaut zehen skandinavien'},
+  {r:'na',m:'spur',s:'birdtrack',t:'Bird track',k:'Birds',smin:1,smax:15,g:'3 toes forward + 1 back; waterfowl webbed',v:'songbird small · crow large · duck/goose webbed',sp:['<b>Sparrow/Crow</b>','<b>Duck</b> — webbed','<b>Wild Turkey</b> — groß'],x:'bird track vogelspur sparrow crow duck goose turkey webbed toes'},
+  {r:'eu',m:'spur',s:'webbed',t:'5 Zehen + Schwimmhäute',k:'Fischotter',smin:5,smax:9,g:'5 Zehen mit Schwimmhäuten, rundlicher Ballen; oft Schwanz-Schleifspur; Losung („Spraint") riecht fischig auf Steinen',v:'↔ Marder/Waschbär: Otter mit Schwimmhäuten & immer am Wasser',sp:['<b>Fischotter</b> — ~5–7 cm, am Gewässer'],x:'fischotter otter 5 zehen schwimmhaut webbed spur ufer wasser spraint losung'},
+  {r:'al',m:'spur',s:'webbed',t:'5 Zehen + Schwimmhäute',k:'Fischotter',smin:5,smax:9,g:'an Bach/See; Schwimmhäute + Schwanz-Schleifspur',sp:['<b>Fischotter</b> — an Alpenbächen/Seen (zurückkehrend)'],x:'fischotter otter schwimmhaut webbed wasser alpen'},
+  {r:'sk',m:'spur',s:'webbed',t:'5 Zehen + Schwimmhäute',k:'Fischotter & Nerz',smin:4,smax:9,g:'Schwimmhäute + Schwanz-Schleifspur; Rutschbahnen an Ufern',sp:['<b>Fischotter</b>','<b>Nerz/Mink</b> — kleiner'],x:'fischotter otter nerz mink schwimmhaut webbed wasser rutschbahn skandinavien'},
+  {r:'na',m:'spur',s:'webbed',t:'5 toes + webbing',k:'Otter & Muskrat',smin:4,smax:9,g:'webbed toes + tail drag; bank slides',sp:['<b>River Otter</b> — waterside','<b>Muskrat</b> — small','<b>Mink</b>'],x:'otter river otter muskrat mink webbed toes water tail slide bisamratte'},
+  {r:'eu',m:'spur',s:'hand',t:'5 lange „Finger"',k:'Waschbär (invasiv)',smin:5,smax:9,g:'handförmig, 5 lange Zehen; in Deutschland etabliert',v:'↔ Marderhund: der ist hundeartig (4 Zehen) — siehe Hundeartige',sp:['<b>Waschbär</b> — handförmig','<b>Marderhund</b> → Hundeartige'],x:'waschbaer raccoon hand finger invasiv marderhund neozoon'},
+  {r:'na',m:'spur',s:'must',t:'5 toes + claws',k:'Skunk & weasels',smin:3,smax:11,g:'5 Zehen mit Krallen; Skunk watschelt (plantigrad), Vielfraß groß & im Sprung',v:'Skunk klein · Marten/Fisher baumkletternd · Wolverine groß · Badger breit mit langen Krallen',sp:['<b>Striped Skunk</b> — 5 Zehen, Krallen','<b>Weasel/Ermine</b> — winzig','<b>Marten/Fisher</b>','<b>Wolverine</b> — groß','<b>Badger</b>'],x:'skunk striped skunk stinktier weasel ermine hermelin marten fisher wolverine vielfrass badger dachs mustelid 5 toes claws'},
+  {r:'eu',m:'spur',s:'squirrel',t:'Hüpfmuster (Nager)',k:'Eichhörnchen',smin:2,smax:6,g:'Sprunggruppe: zwei lange Hinterpfoten VOR zwei kleinen, paarigen Vorderpfoten; oft Baum→Baum, im Schnee gut sichtbar',v:'↔ Hase: Eichhörnchen kleiner, Vorderpfoten paarig nebeneinander',sp:['<b>Eichhörnchen</b>'],x:'eichhoernchen nager squirrel huepfmuster sprung trittsiegel baum schnee'},
+  {r:'al',m:'spur',s:'squirrel',t:'Hüpfmuster (Nager)',k:'Eichhörnchen',smin:2,smax:6,g:'Sprunggruppe; Hinterpfoten vorn, Vorderpfoten paarig',sp:['<b>Eichhörnchen</b>'],x:'eichhoernchen nager squirrel huepfmuster alpen'},
+  {r:'sk',m:'spur',s:'squirrel',t:'Hüpfmuster (Nager)',k:'Eichhörnchen',smin:2,smax:6,g:'Sprunggruppe; im Schnee gut sichtbar',sp:['<b>Eichhörnchen</b>','<b>(Streifenhörnchen)</b>'],x:'eichhoernchen nager squirrel streifenhoernchen huepfmuster skandinavien'},
+  {r:'na',m:'spur',s:'squirrel',t:'Bound pattern (rodent)',k:'Squirrel & chipmunk',smin:2,smax:7,g:'bound group: long hind feet ahead of paired small front feet',v:'↔ rabbit: squirrel smaller, front paired',sp:['<b>Red/Gray Squirrel</b>','<b>Chipmunk</b> — small'],x:'squirrel red gray chipmunk eichhoernchen streifenhoernchen bound rodent hop'},
+  // ===== EUROPA · KOT =====
+  {r:'eu',m:'kot',s:'pellet',t:'Kügelchen / Pellets',k:'Pflanzenfresser',smin:0.7,smax:2.5,v:'Reh ↔ Hase: Hase runder & faseriger, Reh glänzend mit Spitze',sp:['<b>Reh</b> — ~1 cm, glänzend schwarz','<b>Rothirsch</b> — ~2–2,5 cm','<b>Feldhase</b> — ~1–1,5 cm, faserig','<b>Kaninchen</b> — ~0,8 cm'],x:'reh rothirsch hirsch feldhase hase kaninchen roe deer red deer hare rabbit pellets kot losung scat droppings herbivore pflanzenfresser'},
+  {r:'eu',m:'kot',s:'rope',t:'Gedreht + Haare',k:'Beutegreifer',smin:1,smax:4,cav:'Fuchs ↔ Marder: nur per DNA sicher trennbar.',sp:['<b>Fuchs</b> — walzenförmig, auf Objekten','<b>Marder</b> — 8–10 cm, erhöht','<b>Marderhund</b> — hundeartig (invasiv)','<b>Wolf</b> — groß, weißlich'],x:'fuchs marder marderhund wolf fox marten raccoon dog wolf scat kot losung droppings carnivore beutegreifer haare hair twisted'},
+  {r:'eu',m:'kot',s:'seg',t:'Segmentiert, verscharrt',k:'Katzenartig',smin:2,smax:3,sp:['<b>Luchs</b> — verscharrt, oft am Riss'],x:'luchs lynx cat scat verscharrt buried segmented'},
+  {r:'eu',m:'kot',s:'mass',t:'Formlose Masse',k:'Allesfresser',smin:3,smax:7,sp:['<b>Wildschwein</b> — 3–7 cm, Pflanzenreste'],x:'wildschwein sau wild boar pig scat kot omnivore allesfresser mass'},
+  {r:'eu',m:'kot',s:'latrine',t:'Kotgrube / Latrine',k:'',smin:1,smax:5,g:'Dachs nutzt feste Kotgruben nahe dem Bau',sp:['<b>Dachs</b> — gegrabene Gruben','<b>Waschbär</b> — Gemeinschafts-Latrinen (invasiv)'],x:'dachs waschbaer raccoon badger latrine kotgrube scat invasiv'},
+  {r:'eu',m:'kot',s:'cyl',t:'Zylindrisch, glänzend',k:'Insektenreste',smin:1,smax:5,sp:['<b>Igel</b> — 3–5 cm, glänzende Käferteile'],x:'igel hedgehog insekten beetle cylindrical scat'},
+  // ===== ALPEN · KOT =====
+  {r:'al',m:'kot',s:'pellet',t:'Kügelchen / Pellets',k:'Pflanzenfresser',smin:0.7,smax:2.5,v:'Gämse ↔ Reh: sehr ähnlich — Höhenlage & Habitat entscheiden',sp:['<b>Gämse</b> — ~1 cm, spitze Pellets','<b>Steinbock</b> — ~1,2 cm','<b>Rothirsch</b> — ~2–2,5 cm','<b>Schneehase</b> — rund, ~1 cm','<b>Murmeltier</b> — klein, nahe Bau'],x:'gaemse gams steinbock murmeltier rothirsch schneehase chamois ibex marmot mountain hare pellets kot losung scat herbivore alpen'},
+  {r:'al',m:'kot',s:'rope',t:'Gedreht + Haare',k:'Beutegreifer',smin:1,smax:4,cav:'Fuchs ↔ Marder: nur per DNA sicher trennbar.',sp:['<b>Fuchs</b> — walzenförmig','<b>Marder</b> — gedreht, erhöht','<b>Wolf</b> — groß, weißlich'],x:'fuchs marder wolf fox marten wolf scat carnivore beutegreifer alpen'},
+  {r:'al',m:'kot',s:'seg',t:'Segmentiert, verscharrt',k:'Katzenartig',smin:2,smax:3,sp:['<b>Luchs</b> — verscharrt, oft am Riss'],x:'luchs lynx cat scat verscharrt alpen'},
+  // ===== NORDAMERIKA · KOT =====
+  {r:'na',m:'kot',s:'pellet',t:'Pellets',k:'Herbivore',smin:1,smax:3,sp:['<b>White-tailed Deer</b> — ~1,5 cm','<b>Elk</b> — ~2 cm','<b>Moose</b> — ~2–3 cm','<b>Rabbit/Hare</b> — ~1 cm'],x:'deer elk moose rabbit hare reh hirsch elch hase pellets scat herbivore pflanzenfresser'},
+  {r:'na',m:'kot',s:'rope',t:'Rope, twisted + hair',k:'Carnivore',smin:1.5,smax:4,sp:['<b>Gray Wolf</b> — Ø 2,5–4 cm','<b>Coyote</b> — Ø ~2 cm','<b>Red Fox</b> — Ø ~1,5 cm'],x:'wolf coyote red fox kojote fuchs scat carnivore beutegreifer hair haare twisted'},
+  {r:'na',m:'kot',s:'seg',t:'Segmented, covered',k:'Cats',smin:2,smax:4,sp:['<b>Mountain Lion</b> — Ø 2,5–3,8 cm','<b>Bobcat</b> — Ø ~2 cm'],x:'mountain lion cougar bobcat puma rotluchs cat katze scat segmented covered'},
+  {r:'na',m:'kot',s:'latrine',t:'Latrine, granular',k:'',smin:1.5,smax:3,g:'Waschbär nutzt Gemeinschafts-Latrinen (Stämme, Dächer)',sp:['<b>Raccoon</b> — Ø ~2 cm, Latrinen'],x:'raccoon waschbaer latrine granular scat'},
+  {r:'na',m:'kot',s:'big',t:'Sehr groß, segmentiert',k:'',smin:4,smax:7,sp:['<b>Black Bear</b> — Ø 4–6 cm, saisonal Beeren','<b>Grizzly</b> — Ø 5–7 cm, Beeren/Vegetation'],x:'black bear grizzly grizzlybaer baer schwarzbaer scat large segmented'},
+  {r:'na',m:'kot',s:'comma',t:'Komma-/Bohnenform',k:'faserig',smin:1,smax:2,sp:['<b>Porcupine</b> — 1–2 cm, oft gekettet'],x:'porcupine stachelschwein baumstachler comma bean fibrous scat'},
+  // ===== SKANDINAVIEN · TRITTSIEGEL =====
+  {r:'sk',m:'spur',s:'schale',t:'Zwei Schalen',k:'Elch, Ren & Hirsch',smin:4,smax:17,g:'Elch riesig & spitz; Rentier rundlich, breit gespreizt (Schnee)',v:'Elch ↔ Rentier: Elch groß & spitz, Rentier rundlich & breit',sp:['<b>Elch</b> — ~13–17 cm, spitz','<b>Rentier</b> — ~10 cm, rund & gespreizt','<b>Rothirsch</b> — ~8 cm','<b>Reh</b> — ~4,5 cm'],x:'elch elk moose rentier ren reindeer caribou rothirsch hirsch reh red deer roe deer hoof schalenwild skandinavien scandinavia'},
+  {r:'sk',m:'spur',s:'canid',t:'4 Zehen + Krallen',k:'Hundeartige',smin:4,smax:13,g:'Fuchs schnürt; Wolf registriert direkt',v:'Fuchs ↔ Hund: Fuchs schmal & schnürt',sp:['<b>Rotfuchs</b> — ~4–5 cm','<b>Polarfuchs</b> — klein','<b>Wolf</b> — ~10–13 cm'],x:'fuchs rotfuchs polarfuchs wolf fox arctic fox wolf dog canid skandinavien'},
+  {r:'sk',m:'spur',s:'felid',t:'4 Zehen, rund, keine Krallen',k:'Katzenartige',smin:5,smax:8,g:'schnürt; Krallen eingezogen',sp:['<b>Luchs</b> — ~6–8 cm'],x:'luchs lynx cat katze skandinavien'},
+  {r:'sk',m:'spur',s:'must',t:'5 Zehen + Krallen',k:'Marder & Vielfraß',smin:3,smax:11,g:'Vielfraß: große 5-Zehen-Pfote, oft im Sprung',v:'Vielfraß ↔ Bär: Vielfraß 5 Zehen & kleiner, Bär breiter mit langen Krallen',sp:['<b>Vielfraß</b> — ~10 cm, kräftig','<b>Baummarder</b> — klein','<b>Hermelin</b> — winzig','<b>Dachs</b>'],x:'vielfrass wolverine baummarder marder dachs hermelin ermine weasel marten badger mustelid skandinavien'},
+  {r:'sk',m:'spur',s:'bear',t:'5 Zehen, lange Krallen, breit',k:'Braunbär',smin:10,smax:20,g:'Sohlengänger; Vorderpfote breit, lange Krallen',v:'Braunbär ↔ Vielfraß: Bär deutlich breiter, lange Krallen',sp:['<b>Braunbär</b> — Vorderpfote ~15 cm'],x:'braunbaer brown bear baer ursid skandinavien'},
+  {r:'sk',m:'spur',s:'hase',t:'Sprungbild',k:'Hasen',smin:6,smax:16,g:'Sprunggruppe; im Winter breite, behaarte Pfoten',sp:['<b>Schneehase</b> — große, behaarte Pfoten'],x:'schneehase mountain hare hase skandinavien'},
+  // ===== SKANDINAVIEN · KOT =====
+  {r:'sk',m:'kot',s:'pellet',t:'Kügelchen / Pellets',k:'Pflanzenfresser',smin:1,smax:3,v:'Elch: große Pellets in Haufen; Rentier deutlich kleiner',sp:['<b>Elch</b> — ~2–3 cm, große Haufen','<b>Rentier</b> — ~1–1,5 cm','<b>Rothirsch</b> — ~2 cm','<b>Schneehase</b> — rund, ~1 cm'],x:'elch elk moose rentier ren reindeer caribou rothirsch schneehase pellets kot losung scat herbivore skandinavien'},
+  {r:'sk',m:'kot',s:'rope',t:'Gedreht + Haare',k:'Beutegreifer',smin:1,smax:4,cav:'Fuchs ↔ Marder: nur per DNA sicher trennbar.',sp:['<b>Fuchs</b> — walzenförmig','<b>Marder / Vielfraß</b> — gedreht','<b>Wolf</b> — groß, weißlich'],x:'fuchs marder vielfrass wolf fox marten wolverine wolf scat carnivore skandinavien'},
+  {r:'sk',m:'kot',s:'seg',t:'Segmentiert, verscharrt',k:'Katzenartig',smin:2,smax:3,sp:['<b>Luchs</b> — verscharrt, oft am Riss'],x:'luchs lynx cat scat skandinavien'},
+  {r:'sk',m:'kot',s:'big',t:'Sehr groß, segmentiert',k:'Braunbär',smin:4,smax:6,sp:['<b>Braunbär</b> — Ø 4–6 cm, saisonal Beeren'],x:'braunbaer brown bear baer scat large skandinavien'},
+// __ZEICHEN_PLACEHOLDER__
+  // ===== FLUGBILDER (Arten je Region) =====
+  {m:'flug',s:'owl',t:'Eule',k:'lautlos, breite runde Flügel',w:'Spannweite ~55–170 cm',g:'weicher, mottenartiger Flügelschlag, LAUTLOS; großer Kopf, kurzer Schwanz; meist Dämmerung/Nacht',v:'Greifvogel: Eule großköpfig, rundflügelig & lautlos; tagaktive Greife nicht',rin:['eu','al','sk','na'],byreg:{eu:['<b>Waldkauz</b>','<b>Waldohreule</b>','<b>Uhu</b>'],al:['<b>Uhu</b>','<b>Waldkauz</b>','<b>Sperlingskauz</b>','<b>Raufußkauz</b>'],sk:['<b>Bartkauz</b>','<b>Sperbereule</b>','<b>Schnee-Eule</b>','<b>Uhu</b>'],na:['<b>Great Horned Owl</b>','<b>Barred Owl</b>','<b>Snowy Owl</b>']},x:'eule kauz uhu waldkauz bartkauz sperbereule schnee-eule owl great horned barred snowy strix lautlos silent nacht flug bird vogel'},
+  {m:'flug',s:'buzzard',t:'Breite Schwinge',k:'Bussard / Adler — kreist',w:'~110–230 cm',g:'segelt in Kreisen (Thermik); breite Flügel mit gespreizten „Fingern"; gefächerter Schwanz',v:'Bussard ↔ Adler: Adler größer, längere & rechteckigere Flügel',rin:['eu','al','sk','na'],byreg:{eu:['<b>Mäusebussard</b>','<b>Wespenbussard</b>'],al:['<b>Steinadler</b>','<b>Mäusebussard</b>'],sk:['<b>Steinadler</b>','<b>Seeadler</b>','<b>Raufußbussard</b>'],na:['<b>Red-tailed Hawk</b>','<b>Bald Eagle</b>','<b>Golden Eagle</b>']},x:'bussard maeusebussard wespenbussard raufussbussard adler steinadler seeadler buzzard eagle hawk red-tailed bald golden soaring kreist greifvogel raptor flug bird vogel'},
+  {m:'flug',s:'vulture',t:'Riesige Segelflügel',k:'Geier — Riesensegler',w:'~230–290 cm',g:'segelt stundenlang in großer Höhe, kaum Flügelschlag; sehr breite, lange Flügel mit tiefen „Fingern"; kleiner Kopf',v:'Geier ↔ Adler: Geier kleinerer Kopf, breitere Flügel, weniger Schlag',rin:['al','na'],byreg:{al:['<b>Bartgeier</b>','<b>Gänsegeier</b>'],na:['<b>Turkey Vulture</b>','<b>Black Vulture</b>','<b>California Condor</b>']},x:'geier bartgeier gaensegeier vulture turkey black condor riesensegler segeln greifvogel flug bird vogel'},
+  {m:'flug',s:'falcon',t:'Sichelflügel',k:'Falke — schnell',w:'~60–120 cm',g:'schnelle, kräftige Schläge; spitze, zurückgeschwungene Flügel; Turmfalke rüttelt, Wanderfalke stößt steil herab',rin:['eu','al','sk','na'],byreg:{eu:['<b>Turmfalke</b>','<b>Wanderfalke</b>','<b>Baumfalke</b>'],al:['<b>Turmfalke</b>','<b>Wanderfalke</b>'],sk:['<b>Merlin</b>','<b>Wanderfalke</b>','<b>Turmfalke</b>'],na:['<b>American Kestrel</b>','<b>Peregrine</b>','<b>Merlin</b>']},x:'falke turmfalke wanderfalke baumfalke merlin falcon kestrel peregrine ruettelt hover stoop greifvogel flug bird vogel'},
+  {m:'flug',s:'accipiter',t:'Kurze Flügel + langer Schwanz',k:'Sperber / Habicht',w:'~60–120 cm',g:'Flügel-Flügel-Gleit-Rhythmus; sehr wendig im Wald; kurze runde Flügel, langer Schwanz',v:'Sperber ↔ Habicht: Habicht deutlich größer & kräftiger',rin:['eu','al','sk','na'],byreg:{eu:['<b>Sperber</b>','<b>Habicht</b>'],al:['<b>Sperber</b>','<b>Habicht</b>'],sk:['<b>Sperber</b>','<b>Habicht</b>'],na:['<b>Sharp-shinned Hawk</b>','<b>Cooper’s Hawk</b>','<b>Goshawk</b>']},x:'sperber habicht accipiter sharp-shinned cooper goshawk flap glide wald greifvogel flug bird vogel'},
+  {m:'flug',s:'kite',t:'Gegabelter Schwanz',k:'Milan',w:'~145–180 cm',g:'elegant kreisend & buoyant; langer, tief gegabelter Schwanz, ständig verwindend',rin:['eu','al','na'],byreg:{eu:['<b>Rotmilan</b>','<b>Schwarzmilan</b>'],al:['<b>Rotmilan</b>','<b>Schwarzmilan</b>'],na:['<b>Swallow-tailed Kite</b>','<b>Mississippi Kite</b>']},x:'milan rotmilan schwarzmilan kite swallow-tailed mississippi gabelschwanz forked greifvogel flug bird vogel'},
+  {m:'flug',s:'crane',t:'Hals UND Beine gestreckt',k:'Kranich',w:'~180–240 cm',g:'kräftige, gleichmäßige Schläge; Hals UND Beine gestreckt; oft in V/Keil mit lauten Rufen',v:'Kranich ↔ Reiher: Kranich fliegt mit GESTRECKTEM Hals, Reiher zieht ihn ein',rin:['eu','al','sk','na'],byreg:{eu:['<b>Kranich</b> (Zug)'],al:['<b>Kranich</b> (Durchzug über die Alpen)'],sk:['<b>Kranich</b>'],na:['<b>Sandhill Crane</b>','<b>Whooping Crane</b>']},x:'kranich crane sandhill whooping hals gestreckt keil v-formation zug flug bird vogel'},
+  {m:'flug',s:'heron',t:'Hals eingezogen, Beine nach hinten',k:'Reiher',w:'~90–200 cm',g:'langsame, tiefe Schläge; Hals im Flug S-förmig EINGEZOGEN; Beine ragen weit hinter den Schwanz',v:'Kranich/Storch fliegen mit GESTRECKTEM Hals',rin:['eu','al','sk','na'],byreg:{eu:['<b>Graureiher</b>','<b>Silberreiher</b>'],al:['<b>Graureiher</b>'],sk:['<b>Graureiher</b>'],na:['<b>Great Blue Heron</b>','<b>Great Egret</b>']},x:'reiher graureiher silberreiher heron great blue egret hals eingezogen beine flug bird vogel'},
+  {m:'flug',s:'corvid',t:'Gleichmäßiges Rudern',k:'Krähenvögel',w:'~50–150 cm',g:'gleichmäßige, „rudernde" Schläge; gefingerte Spitzen; Kolkrabe keilförmiger Schwanz & Rollflug',rin:['eu','al','sk','na'],byreg:{eu:['<b>Rabenkrähe</b>','<b>Kolkrabe</b>','<b>Elster</b>'],al:['<b>Alpendohle</b>','<b>Alpenkrähe</b>','<b>Kolkrabe</b>'],sk:['<b>Kolkrabe</b>','<b>Nebelkrähe</b>','<b>Elster</b>'],na:['<b>American Crow</b>','<b>Common Raven</b>']},x:'kraehe rabe kolkrabe rabenkraehe nebelkraehe elster alpendohle alpenkraehe crow raven magpie chough corvid rudern flug bird vogel'},
+  {m:'flug',s:'gull',t:'Lange Knickflügel',k:'Möwe',w:'~70–170 cm',g:'müheloses Gleiten; lange, spitze, angewinkelte Flügel',rin:['eu','al','sk','na'],byreg:{eu:['<b>Silbermöwe</b>','<b>Lachmöwe</b>'],al:['<b>Lachmöwe</b> (Bergseen)'],sk:['<b>Silbermöwe</b>','<b>Dreizehenmöwe</b>'],na:['<b>Herring Gull</b>','<b>Ring-billed Gull</b>']},x:'moewe silbermoewe lachmoewe dreizehenmoewe gull herring ring-billed kittiwake gleiten flug bird vogel'},
+  {m:'flug',s:'swallow',t:'Wendiger Sichelflug',k:'Schwalben & Segler',w:'~30–48 cm',g:'schnell, wendig, erratisch; schmale Sichelflügel; Schwalbe mit Gabelschwanz, Mauersegler halbmondförmig',rin:['eu','al','sk','na'],byreg:{eu:['<b>Rauchschwalbe</b>','<b>Mehlschwalbe</b>','<b>Mauersegler</b>'],al:['<b>Mauersegler</b>','<b>Felsenschwalbe</b>','<b>Alpensegler</b>'],sk:['<b>Rauchschwalbe</b>','<b>Mauersegler</b>'],na:['<b>Barn Swallow</b>','<b>Chimney Swift</b>','<b>Tree Swallow</b>']},x:'schwalbe rauchschwalbe mehlschwalbe felsenschwalbe mauersegler alpensegler segler swallow swift barn chimney tree sichel wendig flug bird vogel'},
+  {m:'flug',s:'waterfowl',t:'Hals gestreckt, schnelle Schläge',k:'Wasservögel',w:'~60–220 cm',g:'schnelle Dauerschläge; Hals gestreckt nach vorn; Gänse/Schwäne oft in V-Formation',rin:['eu','al','sk','na'],byreg:{eu:['<b>Stockente</b>','<b>Graugans</b>'],al:['<b>Stockente</b> (Bergseen)'],sk:['<b>Stockente</b>','<b>Graugans</b>','<b>Nonnengans</b>','<b>Singschwan</b>'],na:['<b>Mallard</b>','<b>Canada Goose</b>']},x:'ente gans schwan stockente graugans nonnengans singschwan duck goose swan mallard canada barnacle v-formation hals gestreckt wasservogel flug bird vogel'},
+  {m:'flug',s:'grouse',t:'Schwirrender Abflug',k:'Rauhfußhühner',w:'~55–90 cm',g:'explosionsartiger, schwirrender Abflug, dann kurzer Gleitflug; plumper Körper, kurze runde Flügel; bodennah',v:'stiebt am Boden auf; kreist NICHT wie Greife',rin:['al','sk'],byreg:{al:['<b>Alpenschneehuhn</b>','<b>Auerhuhn</b>','<b>Birkhuhn</b>'],sk:['<b>Moorschneehuhn</b>','<b>Auerhuhn</b>','<b>Birkhuhn</b>']},x:'schneehuhn alpenschneehuhn moorschneehuhn auerhuhn birkhuhn rauhfusshuhn grouse ptarmigan capercaillie schwirrflug flug bird vogel'},
+  {m:'flug',s:'smallbird',t:'Wellenflug',k:'Specht & Kleinvögel',w:'~20–50 cm',g:'wellenförmige Bahn: Flügelschlag-Schübe + Gleitbögen (Flap-Bound); Spechte stark wellig, viele Kleinvögel ähnlich',v:'kleine, kompakte Silhouette; kreist/segelt NICHT',rin:['eu','al','sk','na'],byreg:{eu:['<b>Buntspecht</b>','<b>Grünspecht</b>','<b>Finken/Meisen</b>'],al:['<b>Schwarzspecht</b>','<b>Bergfink</b>','<b>Meisen</b>'],sk:['<b>Dreizehenspecht</b>','<b>Schwarzspecht</b>','<b>Finken</b>'],na:['<b>Woodpeckers</b>','<b>Finches</b>','<b>Chickadees</b>']},x:'wellenflug wellenfoermig specht buntspecht gruenspecht schwarzspecht dreizehenspecht fink meise woodpecker finch chickadee flap bound undulating kleinvogel flug bird vogel'},
+  {m:'flug',s:'stork',t:'Hals gestreckt, breite Segelflügel',k:'Storch',w:'~155–220 cm',g:'segelt viel in der Thermik; breite Flügel mit gespreizten „Fingern"; Hals gestreckt, Beine hinten',v:'Storch ↔ Kranich: Storch segelt breitflügelig (oft einzeln); Kranich flügelt gleichmäßig im V-Keil — beide mit gestrecktem Hals (≠ Reiher)',rin:['eu','al','sk','na'],byreg:{eu:['<b>Weißstorch</b>','<b>Schwarzstorch</b>'],al:['<b>Weißstorch</b> (Durchzug)'],sk:['<b>Weißstorch</b> (Süden, selten)'],na:['<b>Wood Stork</b> (Süden)']},x:'storch weissstorch schwarzstorch stork wood stork hals gestreckt segeln thermik flug bird vogel'},
+  {m:'flug',s:'bat',t:'Flatterhafter Dämmerungsflug',k:'Fledermaus',w:'Spannweite ~20–40 cm',g:'unregelmäßig flatternd/ruckartig, sehr wendig; Häutflügel OHNE Federn; jagt in Dämmerung/Nacht über Wasser, Waldrand, Straßenlampen',v:'↔ Vögel: Fledermaus flattert erratisch, keine Federn, nachts',rin:['eu','al','sk','na'],byreg:{eu:['<b>Zwergfledermaus</b>','<b>Großer Abendsegler</b>','<b>Mausohr</b>'],al:['<b>Zwergfledermaus</b>','<b>Alpenfledermaus</b>'],sk:['<b>Nordfledermaus</b>','<b>Wasserfledermaus</b>'],na:['<b>Little Brown Bat</b>','<b>Big Brown Bat</b>']},x:'fledermaus fledermaeuse bat zwergfledermaus abendsegler mausohr nordfledermaus wasserfledermaus little brown big brown bat flatter daemmerung nacht flug'},
+  // ===== ZEICHEN (weitere Feldkennzeichen, Arten je Region) =====
+  {m:'zeichen',s:'gewoelle',t:'Gewölle',k:'Eulen & Greife',g:'graues, filziges Oval; Knochen + Haare/Federn; liegt unter Sitz-/Schlaf-/Ansitzplätzen — hochgewürgt',v:'Eule ↔ Greifvogel: Eulen-Gewölle mit GANZEN Knochen; Greife lösen Knochen an (Magensäure) → kaum Knochen',cav:'Kein Kot!',rin:['eu','al','sk','na'],byreg:{eu:['<b>Waldkauz</b>','<b>Schleiereule</b>','<b>Uhu</b>','<b>Bussard</b>'],al:['<b>Uhu</b>','<b>Waldkauz</b>','<b>Sperlingskauz</b>','<b>Steinadler</b>'],sk:['<b>Bartkauz</b>','<b>Schnee-Eule</b>','<b>Uhu</b>','<b>Seeadler</b>'],na:['<b>Great Horned Owl</b>','<b>Barred Owl</b>','<b>Snowy Owl</b>','<b>Hawks</b>']},x:'gewoelle gewölle owl pellet eule kauz uhu schleiereule sperlingskauz snowy greifvogel bussard knochen hochgewuergt regurgitated zeichen'},
+  {m:'zeichen',s:'gnawtree',t:'Nagespuren an Bäumen',k:'Nagen · Schälen · Fällen',g:'Rinde/Holz benagt — das Muster verrät die Art',v:'Hase: glatte, schräge Nagekante bodennah · Schalenwild: Rinde in Streifen abgezogen (Schälschaden) · Biber: Stamm sanduhrförmig gefällt · Wühlmaus: feine Nagespuren am Wurzelhals',rin:['eu','al','sk','na'],byreg:{eu:['<b>Reh/Rothirsch</b> — geschält','<b>Feldhase</b> — Schrägkante','<b>Biber</b> — Sanduhr-Stamm','<b>Wühlmaus</b> — Wurzelhals'],al:['<b>Rothirsch/Reh</b> — Schälen','<b>Gämse</b> — Verbiss','<b>Schneehase</b>','<b>Wühlmaus</b>'],sk:['<b>Elch/Hirsch</b> — Schälen','<b>Biber</b> — Sanduhr','<b>Schneehase</b>','<b>Wühlmaus</b>'],na:['<b>Deer</b> — bark strip','<b>Beaver</b> — hourglass fell','<b>Porcupine</b> — bark gnaw','<b>Rabbit</b> — clean angle']},x:'nagespuren nagen schaelen schaelschaden biber beaver hase kaninchen rabbit wuehlmaus vole porcupine rinde bark baum tree gnaw zeichen'},
+  {m:'zeichen',s:'cone',t:'Fraß an Zapfen & Nüssen',k:'Zapfen · Nüsse',g:'wer am Zapfen/an der Nuss war',v:'Eichhörnchen: Zapfen bis auf Spindel zerlegt, Schuppen gehäuft · Specht: Zapfen in Rindenspalt geklemmt („Schmiede") · Maus: Haselnuss rundes Loch mit Nagespuren am Rand',rin:['eu','al','sk','na'],byreg:{eu:['<b>Eichhörnchen</b> — Spindel + Schuppen','<b>Buntspecht</b> — „Schmiede"','<b>Maus</b> — rundes Nageloch'],al:['<b>Eichhörnchen</b>','<b>Kreuzschnabel</b> — Schuppen aufgebogen','<b>Maus</b>'],sk:['<b>Eichhörnchen</b>','<b>Fichtenkreuzschnabel</b>','<b>Specht</b>','<b>Maus</b>'],na:['<b>Squirrel</b> — cob + scales','<b>Woodpecker</b> — anvil','<b>Chipmunk/Mouse</b>']},x:'frass zapfen nuss haselnuss eichhoernchen squirrel specht woodpecker maus mouse kreuzschnabel schmiede cone nut feeding zeichen'},
+  {m:'zeichen',s:'rub',t:'Fege- & Schlagstelle',k:'Geweih-Fegen',g:'junger Baum/Strauch mit abgeschabter Rinde in Bodennähe — Bock/Hirsch fegt Bast ab & markiert',rin:['eu','al','sk','na'],byreg:{eu:['<b>Rehbock</b> — dünne Stämmchen','<b>Rothirsch</b> — kräftiger'],al:['<b>Rehbock</b>','<b>Rothirsch</b>'],sk:['<b>Elch</b> — kräftig','<b>Rothirsch</b>'],na:['<b>Deer buck</b> — buck rub','<b>Elk/Moose</b>']},x:'fegestelle schlagstelle fegen geweih bast rehbock hirsch elch buck rub rinde zeichen'},
+  {m:'zeichen',s:'feather',t:'Rupfung & Federn',k:'Feder-Fundstelle',g:'wo Beute zerlegt wurde',v:'Rupfung (Greifvogel): Federn sauber ausgezupft, Kiel unversehrt · Fraß (Fuchs/Marder): Federkiele angeknabbert/abgebissen',rin:['eu','al','sk','na'],byreg:{eu:['<b>Habicht/Sperber</b> — Rupfung','<b>Fuchs</b> — angekaute Kiele'],al:['<b>Steinadler/Habicht</b>','<b>Fuchs</b>'],sk:['<b>Habicht/Seeadler</b>','<b>Fuchs</b>'],na:['<b>Hawk</b> — plucking','<b>Fox</b> — chewed quills']},x:'rupfung federn feather feder greifvogel habicht sperber adler fuchs marder kiel plucking zeichen'},
+  {m:'zeichen',s:'den',t:'Bau / Höhle',k:'Erdbau · Röhren',g:'Röhren im Boden; Aushub, Fährten & Kot am Eingang helfen bei der Zuordnung',v:'Dachsbau: groß, großer Erdauswurf + Latrine · Fuchsbau: kleiner, oft streng riechend · Kaninchenbau: viele kleine Röhren',rin:['eu','al','sk','na'],byreg:{eu:['<b>Dachs</b> — großer Bau','<b>Fuchs</b>','<b>Kaninchen</b> — kleine Röhren'],al:['<b>Murmeltier</b> — Alpenbau','<b>Fuchs</b>','<b>Dachs</b>'],sk:['<b>Fuchs</b>','<b>Dachs</b>'],na:['<b>Groundhog/Badger</b>','<b>Coyote</b>','<b>Fox</b>','<b>Rabbit</b>']},x:'bau hoehle roehre erdbau dachsbau fuchsbau kaninchenbau murmeltier den burrow sett badger fox rabbit groundhog zeichen'},
+  {m:'zeichen',s:'wallow',t:'Suhle & Wühlspuren',k:'Wildschwein',g:'schlammige Suhle + aufgewühlter Boden (Brechen nach Nahrung); daneben oft Malbaum mit Schlamm',rin:['eu','al','sk','na'],byreg:{eu:['<b>Wildschwein</b> — Suhle, Wühlen, Malbaum'],al:['<b>Wildschwein</b> (tiefere Lagen)'],sk:['<b>Wildschwein</b>','<b>Elch</b> — zertretene Uferstellen'],na:['<b>Wild boar/hog</b> — wallow & rooting','<b>Bison</b> — Suhle','<b>Elk</b>']},x:'suhle wuehlen brechen malbaum wildschwein sau bison wallow rooting boar hog zeichen'},
+  {m:'zeichen',s:'bed',t:'Lager / Wildbett',k:'Ruheplatz',g:'niedergedrückte, ovale Fläche (Gras/Laub/Schnee), wo ein Tier ruhte — oft mehrere nebeneinander',v:'Reh/Hirsch-Bett oval & sauber · Wildschwein-Kessel groß & wühlig · Hasen-Sasse flache Mulde',rin:['eu','al','sk','na'],byreg:{eu:['<b>Reh/Rothirsch</b> — Wildbett','<b>Wildschwein</b> — Kessel','<b>Feldhase</b> — Sasse'],al:['<b>Gämse/Steinbock</b> — Ruheplatz am Fels','<b>Reh</b>','<b>Schneehase</b>'],sk:['<b>Elch/Rentier</b> — Liegeplatz','<b>Schneehase</b> — Schneemulde'],na:['<b>Deer/Elk</b> — bed','<b>Rabbit</b> — form']},x:'lager wildbett bett kessel sasse ruheplatz liegeplatz bed form reh hirsch wildschwein hase gaemse elch niedergedrueckt gras schnee zeichen'},
+  {m:'zeichen',s:'molehill',t:'Erdhügel',k:'Maulwurf & Wühler',g:'kegelförmige Erdhaufen OHNE sichtbares Loch (Maulwurf), in Reihen entlang der Gänge; Wühlmaus: kleinere, flachere Haufen MIT seitlichem Loch',v:'Maulwurf: kegelig, kein Loch · Wühlmaus: flacher, Loch seitlich · Pocket Gopher (NA): fächerförmig',rin:['eu','al','sk','na'],byreg:{eu:['<b>Maulwurf</b> — kegelige Hügel','<b>Wühlmaus/Schermaus</b> — flach, mit Loch'],al:['<b>Maulwurf</b> (bis Waldgrenze)','<b>Schermaus</b>'],sk:['<b>Maulwurf</b>','<b>Wühlmaus</b>'],na:['<b>Mole</b> — mounds','<b>Pocket Gopher</b> — fan-shaped']},x:'maulwurf maulwurfshuegel erdhuegel wuehlmaus schermaus mole gopher pocket gopher molehill huegel zeichen'},
+  {m:'zeichen',s:'guano',t:'Fledermauskot / Guano',k:'Fledermaus-Quartier',g:'kleine dunkle Krümel UNTER Hangplätzen (Dachboden, Höhle, Spalt, Brücke), oft angehäuft',v:'Guano ↔ Mäusekot: Guano ZERBRÖSELT trocken zu glänzenden Insektenteilen (Chitin); Mäusekot ist HART & riecht nach Urin',rin:['eu','al','sk','na'],byreg:{eu:['<b>alle Arten</b> — unter Quartieren'],al:['<b>Fels-/Gebäudequartiere</b>'],sk:['<b>Gebäude/Höhlen</b>'],na:['<b>attic/cave roosts</b>']},x:'fledermauskot guano fledermaus bat droppings quartier dachboden hoehle bruecke chitin insekten kruemel zeichen'},
+];
+
+const SIZES=[{id:'',label:'Alle cm'},{id:'a',label:'<2 cm',mn:0,mx:2},{id:'b',label:'2–4',mn:2,mx:4},{id:'c',label:'4–6',mn:4,mx:6},{id:'d',label:'6–8',mn:6,mx:8},{id:'e',label:'>8 cm',mn:8,mx:999}];
+
+function norm(s){return (s||'').toLowerCase()
+  .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+  .normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function cm(n){return (''+n).replace('.',',');}
+
+let region='eu', mode='kot', query='', size='';
+const $=s=>document.querySelector(s);
+const gridEl=$('#grid'), bannerEl=$('#banner'), sizesEl=$('#sizes'), scaleEl=$('#scale');
+
+function sizeOk(d){ if(!size) return true; const s=SIZES.find(x=>x.id===size); return d.smin<=s.mx && d.smax>=s.mn; }
+
+function renderSizes(){
+  sizesEl.innerHTML='';
+  SIZES.forEach(s=>{
+    const b=document.createElement('div');
+    b.className='schip'+(size===s.id?' on':'');
+    b.textContent=s.label;
+    b.onclick=()=>{ size=(size===s.id?'':s.id); render(); };
+    sizesEl.appendChild(b);
+  });
+}
+
+function hay(d,flug){const sp=flug?((d.byreg&&d.byreg[region])||[]):d.sp;return norm(d.t+' '+d.k+' '+sp.join(' ')+' '+(d.cav||'')+' '+(d.g||'')+' '+(d.x||''));}
+function render(){
+  const flug = mode==='flug';
+  const special = flug || mode==='zeichen';
+  sizesEl.style.display = special ? 'none' : 'flex';
+  if(scaleEl) scaleEl.style.display = special ? 'none' : 'block';
+  if(!special) renderSizes();
+  bannerEl.innerHTML = flug
+    ? '<b>Merke:</b> Flugbild = Silhouette + Flugstil. Eulen fliegen LAUTLOS mit breiten, runden Flügeln & großem Kopf. Greife kreisen, Falken haben spitze Sichelflügel. Arten je Region gelistet.'
+    : (mode==='kot'
+      ? '<b>Merke:</b> Pflanzenfresser = Pellets, faserig, ohne Haare. Beutegreifer = gedreht, mit Haaren/Knochen. Größe entscheidet die Art.'
+      : '<b>Merke:</b> Krallen sichtbar → Hundeartige; keine Krallen, rund → Katzenartige; 5 Zehen → Marder/Bär/Waschbär; zwei Schalen → Schalen-/Bergwild.');
+  if(mode==='zeichen') bannerEl.innerHTML='<b>Merke:</b> Weitere Feldzeichen — Nagen, Fraß, Gewölle, Fegestellen, Baue, Suhlen. Immer Fundort + Muster zusammen lesen; Größe hier weniger wichtig.';
+  const nq=norm(query);
+  const items=DATA.filter(d=> d.m===mode && (special ? d.rin.includes(region) : d.r===region) && (special||sizeOk(d)) &&
+    (!nq || hay(d,special).includes(nq)));
+  gridEl.innerHTML = items.length ? '' : '<div class="empty">Keine Treffer — Filter zurücksetzen.</div>';
+  items.forEach(d=>{
+    const c=document.createElement('div'); c.className='card';
+    const badge = flug ? ('🪶 '+(d.w||'')) : special ? '' : ('↕ '+cm(d.smin)+'–'+cm(d.smax)+' cm');
+    c.innerHTML =
+      '<div class="schbox">'+SVGS[d.s]+'</div>'+
+      '<p class="t">'+d.t+'</p>'+
+      (d.k?'<p class="k">'+d.k+'</p>':'')+
+      (badge?'<span class="size">'+badge+'</span>':'')+
+      '<ul class="sp">'+((special?((d.byreg&&d.byreg[region])||[]):d.sp)).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+      (d.g?'<div class="meta">'+(mode==='flug'?'🕊 <b>Flugstil:</b> ':mode==='zeichen'?'🔎 <b>Merkmal:</b> ':'🐾 <b>Gangart:</b> ')+d.g+'</div>':'')+
+      (d.v?'<div class="meta">↔ <b>Verwechslung:</b> '+d.v+'</div>':'')+
+      (d.cav?'<div class="cav">'+d.cav+'</div>':'');
+    gridEl.appendChild(c);
+  });
+}
+
+$('#region').addEventListener('change',e=>{region=e.target.value;gpsPending=false;render();});
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  mode=b.dataset.m;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));render();});
+$('#search').addEventListener('input',e=>{query=e.target.value.trim();render();});
+
+// ----- GPS: Region automatisch (opt-in) -----
+let gpsPending=false;
+function regionFromCoords(lat,lon){
+  if(lon < -30) return 'na';                                  // Amerika
+  if(lat>=55 && lon>=3 && lon<=33) return 'sk';               // Skandinavien
+  if(lat>=43.5 && lat<=48.5 && lon>=5 && lon<=17) return 'al';// Alpen
+  return 'eu';                                                // sonst Europa
+}
+const RNAME={eu:'Europa',al:'Alpen',sk:'Skandinavien',na:'Nordamerika'};
+const gstatEl=$('#gstat');
+window.onGpsRegion=function(lat,lon){
+  if(!gpsPending) return;            // ignoriere verzögerte/doppelte Fixes & manuell übersteuerte
+  gpsPending=false;
+  const r=regionFromCoords(+lat,+lon);
+  region=r; const sel=$('#region'); if(sel) sel.value=r; render();
+  if(gstatEl) gstatEl.textContent='📍 '+RNAME[r]+' erkannt ('+(+lat).toFixed(2)+', '+(+lon).toFixed(2)+') — manuell änderbar';
+};
+window.onGpsError=function(e){ if(gstatEl) gstatEl.textContent=(e==='denied')?'📍 Standort nicht erlaubt — Region manuell wählen':'📍 Kein GPS-Fix — bitte nochmal versuchen'; };
+$('#geo').addEventListener('click',()=>{
+  gpsPending=true;
+  const bridge = (typeof window.Android!=='undefined' && typeof window.Android.requestLocation==='function');
+  try{ console.log('geo tap; Android-bridge='+bridge); }catch(e){}
+  if(gstatEl) gstatEl.textContent='📍 Position wird ermittelt … ('+(bridge?'nativ':'browser')+', am Berg 10–30 s)';
+  if(bridge){ try{ window.Android.requestLocation(); }catch(e){ window.onGpsError('err'); } }
+  else if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(
+      p=>window.onGpsRegion(p.coords.latitude,p.coords.longitude),
+      err=>{ try{console.log('geo err '+err.code+' '+err.message);}catch(e){} window.onGpsError('denied'); },
+      {enableHighAccuracy:true,timeout:25000,maximumAge:600000}); }
+  else if(gstatEl){ gstatEl.textContent='📍 GPS hier nicht verfügbar'; }
+});
+
+const themeBtn=$('#theme');
+function setTheme(t){document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');
+  themeBtn.textContent=t==='light'?'☀️':'🌙';try{localStorage.setItem('spuren-theme',t);}catch(e){}}
+themeBtn.onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');
+setTheme('dark');   // Standard IMMER Schwarz (OLED-sparsam); White gilt nur für die Sitzung
+render();
+</script>
+</body>
+</html>

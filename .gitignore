@@ -1,0 +1,21 @@
+# Android / Gradle
+*.iml
+.gradle/
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+# lokale, maschinenspezifische Datei (absoluter SDK-Pfad)
+local.properties
+# IDE / OS
+/.idea/
+.DS_Store
+
+# Test-/Debug-Artefakte
+*.log
+*.png
+*.jpg
+/_*.html
+/tmp*
+!docs/screenshot.png
