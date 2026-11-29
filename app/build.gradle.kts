@@ -13,7 +13,20 @@ android {
         versionCode = 2
         versionName = "2026.11.29"
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("SCATOS_KEYSTORE") ?: "/home/jp/keys/scatos-release.jks")
+            storePassword = System.getenv("SCATOS_KEYSTORE_PASS")
+            keyAlias = System.getenv("SCATOS_KEY_ALIAS") ?: "scatos"
+            keyPassword = System.getenv("SCATOS_KEY_PASS")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
