@@ -1,4 +1,4 @@
-package de.scat.field
+package com.scatos.app
 
 import android.Manifest
 import android.annotation.SuppressLint

@@ -3,11 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "de.scat.field"
+    namespace = "com.scatos.app"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
     defaultConfig {
-        applicationId = "de.scat.field"
+        applicationId = "com.scatos.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

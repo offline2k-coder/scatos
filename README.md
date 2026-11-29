@@ -1,4 +1,4 @@
-# 🐾 Scat — Offline-Feldschlüssel für Tierspuren
+# 🐾 ScatOS — Offline-Feldschlüssel für Tierspuren
 
 Ein komplett **offline** lauffähiges Nachschlagewerk für **Trittsiegel, Losung,
 Vogel-Flugbilder und weitere Feldzeichen** — für **Europa, Alpen, Skandinavien
