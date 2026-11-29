@@ -98,6 +98,7 @@
 
   <div class="sizes" id="sizes"></div>
   <div class="scale" id="scale">📏 Maßstab = dein Pixel 10 Pro: <b>15,3 cm</b> lang · <b>7,2 cm</b> breit. Faustregel: Handybreite ≈ 7 cm, halbe Breite ≈ 3,5 cm, Länge ≈ 15 cm.</div>
+  <div class="scale" id="fresh">🌡️ <b>Frische per Temperatur</b> (Handrücken, nicht anfassen): <b>warm</b> ≈ Körpertemperatur (30–37 °C) → frisch (Minuten–Stunden) · <b>lauwarm</b> → wenige Stunden · <b>kalt</b> ≈ Umgebung → alt (Tage). Frisch außerdem: feucht-glänzend · alt: trocken-matt.</div>
   <div class="banner" id="banner"></div>
   <div class="grid" id="grid"></div>
 
@@ -409,7 +410,7 @@ function cm(n){return (''+n).replace('.',',');}
 
 let region='eu', mode='kot', query='', size='';
 const $=s=>document.querySelector(s);
-const gridEl=$('#grid'), bannerEl=$('#banner'), sizesEl=$('#sizes'), scaleEl=$('#scale');
+const gridEl=$('#grid'), bannerEl=$('#banner'), sizesEl=$('#sizes'), scaleEl=$('#scale'), freshEl=$('#fresh');
 
 function sizeOk(d){ if(!size) return true; const s=SIZES.find(x=>x.id===size); return d.smin<=s.mx && d.smax>=s.mn; }
 
@@ -430,6 +431,7 @@ function render(){
   const special = flug || mode==='zeichen';
   sizesEl.style.display = special ? 'none' : 'flex';
   if(scaleEl) scaleEl.style.display = special ? 'none' : 'block';
+  if(freshEl) freshEl.style.display = mode==='kot' ? 'block' : 'none';
   if(!special) renderSizes();
   bannerEl.innerHTML = flug
     ? '<b>Merke:</b> Flugbild = Silhouette + Flugstil. Eulen fliegen LAUTLOS mit breiten, runden Flügeln & großem Kopf. Greife kreisen, Falken haben spitze Sichelflügel. Arten je Region gelistet.'
